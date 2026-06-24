@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pendaftaran Pasien Laboratorium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <div class="max-w-4xl mx-auto my-10 px-4">
+        <div class="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-t-2xl p-6 md:p-8 shadow-md text-white text-center">
+            <h1 class="text-2xl md:text-3xl font-bold tracking-wide uppercase">Formulir Pendaftaran Pasien Laboratorium</h1>
+            <p class="text-teal-100 text-sm mt-2">Silakan lengkapi data pendaftaran di bawah ini dengan benar.</p>
+        </div>
+
+        <form id="patientForm" class="bg-white rounded-b-2xl p-6 md:p-8 shadow-xl border-x border-b border-slate-100 space-y-8">
+            
+            <section class="space-y-4">
+                <div class="border-b border-teal-500 pb-2">
+                    <h2 class="text-lg font-bold text-teal-700 uppercase tracking-wide">🩺 Data Pasien</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="nama_lengkap" required class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Umur (Tahun) <span class="text-red-500">*</span></label>
+                        <input type="number" id="umur" required min="0" max="120" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <input type="date" id="tanggal_lahir" required class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <div class="mt-2 flex space-x-6">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="jenis_kelamin" value="Laki-laki" required class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Laki-laki</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="jenis_kelamin" value="Perempuan" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Perempuan</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nomor HP / WhatsApp <span class="text-red-500">*</span></label>
+                        <input type="tel" id="nomor_hp" required class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="Contoh: 08123456xxx">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Alamat Lengkap <span class="text-red-500">*</span></label>
+                        <textarea id="alamat" required rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="Tuliskan alamat domisili lengkap saat ini..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-4">
+                <div class="border-b border-teal-500 pb-2">
+                    <h2 class="text-lg font-bold text-teal-700 uppercase tracking-wide">📋 Informasi Pasien</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Status Pasien <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="status_pasien" value="Pasien Baru" required class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Pasien Baru</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="status_pasien" value="Pasien Lama" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Pasien Lama</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Metode Pembayaran <span class="text-red-500">*</span></label>
+                        <div class="space-y-2" id="payment_container">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="metode_pembayaran" value="Tunai" required class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Tunai</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="metode_pembayaran" value="BPJS" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">BPJS</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="metode_pembayaran" value="Asuransi" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Asuransi</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="metode_pembayaran" value="Perusahaan/Instansi" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Perusahaan/Instansi</span>
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <label class="flex items-center cursor-pointer shrink-0">
+                                    <input type="radio" name="metode_pembayaran" value="Lainnya" id="pay_lainnya" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                    <span class="ml-2 text-sm text-slate-700">Lainnya:</span>
+                                </label>
+                                <input type="text" id="pay_lainnya_input" disabled class="w-full bg-slate-50 rounded border border-slate-300 px-2 py-0.5 text-sm focus:outline-none focus:ring-1 focus:ring-teal-500" placeholder="Sebutkan...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-4">
+                <div class="border-b border-teal-500 pb-2">
+                    <h2 class="text-lg font-bold text-teal-700 uppercase tracking-wide">📅 Informasi Kunjungan</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tujuan Kunjungan <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="tujuan_kunjungan" value="Pemeriksaan Laboratorium Umum" required class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Pemeriksaan Laboratorium Umum</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="tujuan_kunjungan" value="Medical Check-Up" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Medical Check-Up</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="tujuan_kunjungan" value="Kontrol/Rujukan Dokter" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Kontrol/Rujukan Dokter</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="tujuan_kunjungan" value="Skrining Kesehatan" class="text-teal-600 focus:ring-teal-500 h-4 w-4">
+                                <span class="ml-2 text-sm text-slate-700">Skrining Kesehatan</span>
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <label class="flex items-center cursor-pointer shrink-0">
+                                    <input type="radio" name="tujuan_kunjungan" value="Lainnya" id="visit_lainnya" class="text-
